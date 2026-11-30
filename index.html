@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PochePilot</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b1020;color:white;padding-bottom:85px}
+header{padding:25px 20px;background:#121a30}
+.logo{font-size:27px;font-weight:bold;color:#55e6a5}
+.logo span{color:white}
+header p{color:#9ba9c4;margin-top:7px;font-size:13px}
+.container{padding:20px;max-width:600px;margin:auto}
+h2{font-size:19px;margin-bottom:15px}
+.balance{background:linear-gradient(135deg,#176c56,#102e38);padding:23px;border-radius:18px;margin-bottom:25px}
+.balance p{color:#c3e9dc;font-size:14px}
+.amount{font-size:34px;font-weight:bold;margin:12px 0}
+.balance small{color:#c3e9dc}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:27px}
+.stat,.card{background:#151e33;padding:17px;border-radius:15px}
+.stat p{color:#9ba9c4;font-size:12px}
+.stat strong{display:block;font-size:21px;margin-top:8px}
+.missions{display:flex;flex-direction:column;gap:12px}
+.mission{background:#151e33;padding:17px;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mission h3{font-size:14px;margin-bottom:6px}
+.mission p{font-size:12px;color:#9ba9c4}
+.reward{color:#55e6a5;font-weight:bold;font-size:14px}
+button{border:0;border-radius:9px;padding:10px 13px;background:#55e6a5;color:#09251c;font-weight:bold;cursor:pointer}
+button:disabled{background:#435365;color:#c5d0dc}
+nav{position:fixed;bottom:0;left:0;right:0;background:#121a30;display:flex;justify-content:space-around;padding:14px 5px;border-top:1px solid #26334c}
+nav button{background:transparent;color:#aab8d0;padding:8px;font-size:12px}
+nav button.active{color:#55e6a5}
+.page{display:none}
+.page.active{display:block}
+.notice{color:#8e9bb2;font-size:11px;text-align:center;margin-top:25px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Poche<span>Pilot</span> 🚀</div>
+<p>Ton espace pour suivre tes opportunités.</p>
+</header>
+
+<div class="container">
+
+<section id="home" class="page active">
+<div class="balance">
+<p>Solde de démonstration</p>
+<div class="amount" id="balance">0,00 €</div>
+<small>Bienvenue sur PochePilot !</small>
+</div>
+
+<h2>Mon activité</h2>
+<div class="stats">
+<div class="stat">
+<p>Missions terminées</p>
+<strong id="completed">0</strong>
+</div>
+<div class="stat">
+<p>Gains simulés</p>
+<strong id="earned">0,00 €</strong>
+</div>
+</div>
+
+<h2>À découvrir</h2>
+<div class="card">
+<h3>🎯 Les missions disponibles</h3>
+<p style="color:#9ba9c4;font-size:13px;margin:10px 0">Découvre les différentes opportunités et suis tes progrès.</p>
+<button onclick="showPage('missions')">Voir les missions</button>
+</div>
+</section>
+
+<section id="missions" class="page">
+<h2>🎯 Missions disponibles</h2>
+<div class="missions" id="missionList"></div>
+<p class="notice">Les missions et récompenses affichées sont fictives. Aucune rémunération réelle n'est versée dans cette version.</p>
+</section>
+
+<section id="wallet" class="page">
+<h2>💰 Mon portefeuille</h2>
+<div class="balance">
+<p>Solde de démonstration</p>
+<div class="amount" id="walletBalance">0,00 €</div>
+<small>Historique de tes récompenses simulées</small>
+</div>
+<div class="card">
+<h3>Historique</h3>
+<div id="history" style="margin-top:15px;color:#aab8d0;font-size:13px">Aucune activité pour le moment.</div>
+</div>
+</section>
+
+<section id="profile" class="page">
+<h2>👤 Mon profil</h2>
+<div class="card">
+<h3>PochePilot</h3>
+<p style="color:#9ba9c4;margin-top:10px">Version 1.0</p>
+<p style="color:#9ba9c4;margin-top:10px">Ton espace personnel de suivi.</p>
+</div>
+</section>
+
+</div>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">🏠 Accueil</button>
+<button onclick="showPage('missions',this)">🎯 Missions</button>
+<button onclick="showPage('wallet',this)">💰 Portefeuille</button>
+<button onclick="showPage('profile',this)">👤 Profil</button>
+</nav>
+
+<script>
+let balance=0;
+let completed=0;
+let history=[];
+
+const missions=[
+{id:1,name:"Découvrir une application",description:"Mission de démonstration",reward:0.50},
+{id:2,name:"Répondre à un questionnaire",description:"Mission de démonstration",reward:0.80},
+{id:3,name:"Découvrir un nouveau service",description:"Mission de démonstration",reward:1.20},
+{id:4,name:"Consulter une offre",description:"Mission de démonstration",reward:0.30}
+];
+
+let done=[];
+
+function money(n){
+return n.toFixed(2).replace(".",",")+" €";
+}
+
+function render(){
+document.getElementById("balance").textContent=money(balance);
+document.getElementById("walletBalance").textContent=money(balance);
+document.getElementById("earned").textContent=money(balance);
+document.getElementById("completed").textContent=completed;
+
+document.getElementById("missionList").innerHTML=missions.map(m=>`
+<div class="mission">
+<div>
+<h3>${m.name}</h3>
+<p>${m.description}</p>
+<div class="reward">+${money(m.reward)}</div>
+</div>
+<button ${done.includes(m.id)?"disabled":""} onclick="completeMission(${m.id})">
+${done.includes(m.id)?"Terminée":"Tester"}
+</button>
+</div>
+`).join("");
+
+document.getElementById("history").innerHTML=history.length?
+history.map(h=>`<p style="margin-bottom:12px">${h.name} — <b style="color:#55e6a5">+${money(h.reward)}</b></p>`).join("")
+:"Aucune activité pour le moment.";
+}
+
+function completeMission(id){
+if(done.includes(id))return;
+const m=missions.find(x=>x.id===id);
+done.push(id);
+balance+=m.reward;
+completed++;
+history.unshift(m);
+render();
+}
+
+function showPage(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+else document.querySelectorAll("nav button")[0].classList.add("active");
+}
+
+render();
+</script>
+</body>
+</html>
